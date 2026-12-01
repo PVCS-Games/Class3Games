@@ -3,6 +3,232 @@ const panel=document.getElementById('readerPanel'),counter=document.getElementBy
 if(!panel||!counter||!reader||document.getElementById('nianSubtabs'))return;
 const labels=['封面','年兽来了','老乞丐的办法','放鞭炮','年兽逃走了','过年'];
 const paragraphs=[[["年的传说"]],[["每年，当月亮第12次变圆后没多久，“哇呀呀！”年兽就会从黑黑的海底跑到地上来。"],["村里的猪啊，牛啊，羊啊，统统被年兽吃掉了！"]],[["这一年，当村民打算逃命的时候，有个老乞丐敲着竹杖说：“我有办法！”"],["“在大门上贴红纸，挂红灯笼，保管年兽不敢来。”"]],[["“噼里啪啦……”","老乞丐还叫大家在外面放鞭炮。"]],[["“呜……什么东西呀？","好可怕，刺得眼睛好疼啊，震得耳朵也好疼啊，头都疼啦！","我不敢在这里待下去啦！”"]],[["后来，人们为了纪念打跑年兽的日子，就把那天叫作“过年”，并把放鞭炮和贴对联等习俗沿袭了下来。"]]];
+const nianPinyin={
+  "年的传说": [
+    "nián",
+    "de",
+    "chuán",
+    "shuō"
+  ],
+  "每年，当月亮第12次变圆后没多久，“哇呀呀！”年兽就会从黑黑的海底跑到地上来。": [
+    "měi",
+    "nián",
+    "dāng",
+    "yuè",
+    "liang",
+    "dì",
+    "shí-èr",
+    "cì",
+    "biàn",
+    "yuán",
+    "hòu",
+    "méi",
+    "duō",
+    "jiǔ",
+    "wā",
+    "yā",
+    "yā",
+    "nián",
+    "shòu",
+    "jiù",
+    "huì",
+    "cóng",
+    "hēi",
+    "hēi",
+    "de",
+    "hǎi",
+    "dǐ",
+    "pǎo",
+    "dào",
+    "dì",
+    "shàng",
+    "lái"
+  ],
+  "村里的猪啊，牛啊，羊啊，统统被年兽吃掉了！": [
+    "cūn",
+    "lǐ",
+    "de",
+    "zhū",
+    "a",
+    "niú",
+    "a",
+    "yáng",
+    "a",
+    "tǒng",
+    "tǒng",
+    "bèi",
+    "nián",
+    "shòu",
+    "chī",
+    "diào",
+    "le"
+  ],
+  "这一年，当村民打算逃命的时候，有个老乞丐敲着竹杖说：“我有办法！”": [
+    "zhè",
+    "yì",
+    "nián",
+    "dāng",
+    "cūn",
+    "mín",
+    "dǎ",
+    "suàn",
+    "táo",
+    "mìng",
+    "de",
+    "shí",
+    "hou",
+    "yǒu",
+    "ge",
+    "lǎo",
+    "qǐ",
+    "gài",
+    "qiāo",
+    "zhe",
+    "zhú",
+    "zhàng",
+    "shuō",
+    "wǒ",
+    "yǒu",
+    "bàn",
+    "fǎ"
+  ],
+  "“在大门上贴红纸，挂红灯笼，保管年兽不敢来。”": [
+    "zài",
+    "dà",
+    "mén",
+    "shàng",
+    "tiē",
+    "hóng",
+    "zhǐ",
+    "guà",
+    "hóng",
+    "dēng",
+    "long",
+    "bǎo",
+    "guǎn",
+    "nián",
+    "shòu",
+    "bù",
+    "gǎn",
+    "lái"
+  ],
+  "“噼里啪啦……”": [
+    "pī",
+    "lǐ",
+    "pā",
+    "lā"
+  ],
+  "老乞丐还叫大家在外面放鞭炮。": [
+    "lǎo",
+    "qǐ",
+    "gài",
+    "hái",
+    "jiào",
+    "dà",
+    "jiā",
+    "zài",
+    "wài",
+    "miàn",
+    "fàng",
+    "biān",
+    "pào"
+  ],
+  "“呜……什么东西呀？": [
+    "wū",
+    "shén",
+    "me",
+    "dōng",
+    "xi",
+    "ya"
+  ],
+  "好可怕，刺得眼睛好疼啊，震得耳朵也好疼啊，头都疼啦！": [
+    "hǎo",
+    "kě",
+    "pà",
+    "cì",
+    "de",
+    "yǎn",
+    "jing",
+    "hǎo",
+    "téng",
+    "a",
+    "zhèn",
+    "de",
+    "ěr",
+    "duo",
+    "yě",
+    "hǎo",
+    "téng",
+    "a",
+    "tóu",
+    "dōu",
+    "téng",
+    "la"
+  ],
+  "我不敢在这里待下去啦！”": [
+    "wǒ",
+    "bù",
+    "gǎn",
+    "zài",
+    "zhè",
+    "lǐ",
+    "dāi",
+    "xià",
+    "qu",
+    "la"
+  ],
+  "后来，人们为了纪念打跑年兽的日子，就把那天叫作“过年”，并把放鞭炮和贴对联等习俗沿袭了下来。": [
+    "hòu",
+    "lái",
+    "rén",
+    "men",
+    "wèi",
+    "le",
+    "jì",
+    "niàn",
+    "dǎ",
+    "pǎo",
+    "nián",
+    "shòu",
+    "de",
+    "rì",
+    "zi",
+    "jiù",
+    "bǎ",
+    "nà",
+    "tiān",
+    "jiào",
+    "zuò",
+    "guò",
+    "nián",
+    "bìng",
+    "bǎ",
+    "fàng",
+    "biān",
+    "pào",
+    "hé",
+    "tiē",
+    "duì",
+    "lián",
+    "děng",
+    "xí",
+    "sú",
+    "yán",
+    "xí",
+    "le",
+    "xià",
+    "lái"
+  ]
+};
+function renderNianPinyin(line,sentence){
+ const syllables=nianPinyin[sentence]||[];let i=0;
+ for(const ch of sentence.match(/12|\p{Script=Han}|./gu)||[]){
+  if(/^(?:12|\p{Script=Han})$/u.test(ch)){
+   const ruby=document.createElement('ruby');ruby.append(document.createTextNode(ch));
+   const rt=document.createElement('rt');rt.lang='zh-Latn';rt.textContent=(syllables[i++]||'').replace(/-/g,' ');ruby.append(rt);line.append(ruby);
+  }else line.append(document.createTextNode(ch));
+ }
+}
 const style=document.createElement('style');style.textContent=
 '#nianSubtabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;padding:0 0 10px;border-bottom:1px solid #dce7f2}'+
 '#nianSubtabs[hidden],#nianBook[hidden],#nianBook .nian-image[hidden],#nianBook .nian-image-status[hidden]{display:none!important}'+
@@ -25,6 +251,7 @@ const style=document.createElement('style');style.textContent=
 '#nianBook .nian-audio-status,#nianBook .nian-image-status{font-size:13px;color:#67597b;margin:10px 0 0;min-height:1.3em}'+
 '@media(max-width:600px){#nianBook .nian-reading{padding:14px 10px}#nianBook .nian-sentence{gap:8px;padding:5px 2px}#nianBook .nian-sentence-text{line-height:1.85;letter-spacing:0}#nianBook .nian-reading-head{padding-bottom:12px}#nianBook .nian-paragraph{margin-bottom:14px;padding-bottom:12px}}'+
 '#nianBook .nian-note{font-size:13px;color:#68758a;margin:8px 0}#nianBook .nian-count{font-size:14px;color:#536b86}';
+style.textContent+="#nianBook .nian-sentence-text ruby{display:inline-ruby;ruby-position:over;ruby-align:center;white-space:nowrap;vertical-align:baseline;min-width:1.08em;text-indent:0}#nianBook .nian-sentence-text rt{font:400 .43em/1.25 Arial,sans-serif;color:#587392;letter-spacing:0;text-align:center;text-indent:0}#nianBook .nian-sentence-text{line-height:2.4}body.hidePy #nianBook .nian-sentence-text{line-height:1.95}body.hidePy #nianBook .nian-sentence-text rt{display:none!important}#nianBook .nian-sentence.is-speaking rt{text-decoration:none;color:#587392}@media(max-width:600px){#nianBook .nian-sentence-text{line-height:2.3}body.hidePy #nianBook .nian-sentence-text{line-height:1.85}}";
 document.head.append(style);
 const tabs=document.createElement('div');tabs.id='nianSubtabs';tabs.hidden=true;tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Page 2 sub-tabs');
 if(!reader.id)reader.id='nianOriginalReader';
@@ -38,8 +265,8 @@ const original=tabs.querySelector('#nianOriginalTab'),story=tabs.querySelector('
 const textBox=book.querySelector('.nian-text'),audioStatus=book.querySelector('.nian-audio-status'),readBtn=book.querySelector('[data-nian-read]'),slowBtn=book.querySelector('[data-nian-slow]'),stopBtn=book.querySelector('[data-nian-stop]');
 let audioGeneration=0,activeUtterance=null,activeRow=null,slowReading=false;
 function stopReading(clearStatus=true){audioGeneration++;if(activeUtterance)window.speechSynthesis?.cancel();activeUtterance=null;if(activeRow){activeRow.classList.remove('is-speaking');activeRow.querySelector('button').textContent='🔊';activeRow=null}readBtn.setAttribute('aria-pressed','false');if(clearStatus)audioStatus.textContent=''}
-function playRows(rows){stopReading();if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){audioStatus.textContent='Mandarin audio is unavailable in this browser.';return}window.speechSynthesis.cancel();const generation=audioGeneration;readBtn.setAttribute('aria-pressed','true');function play(i){if(generation!==audioGeneration)return;if(i>=rows.length){stopReading();return}const row=rows[i];activeRow=row;row.classList.add('is-speaking');row.querySelector('button').textContent='■';const utterance=new SpeechSynthesisUtterance(row.querySelector('.nian-sentence-text').textContent);activeUtterance=utterance;utterance.lang='zh-CN';const voices=window.speechSynthesis.getVoices();const voice=voices.find(v=>/^zh[-_]CN$/i.test(v.lang))||voices.find(v=>/^zh/i.test(v.lang)&&!/HK/i.test(v.lang));if(voice)utterance.voice=voice;utterance.rate=slowReading?0.72:0.95;audioStatus.textContent=rows.length>1?'Reading sentence '+(i+1)+' of '+rows.length:'正在朗读 · Reading';utterance.onend=()=>{if(generation!==audioGeneration)return;row.classList.remove('is-speaking');row.querySelector('button').textContent='🔊';activeRow=null;activeUtterance=null;play(i+1)};utterance.onerror=()=>{if(generation!==audioGeneration)return;stopReading(false);audioStatus.textContent='Audio could not play. Check your device’s Mandarin speech settings.'};window.speechSynthesis.resume();window.speechSynthesis.speak(utterance)}play(0)}
-function drawReading(){stopReading();textBox.replaceChildren();for(const paragraph of paragraphs[page]){const group=document.createElement('div');group.className='nian-paragraph';for(const sentence of paragraph){const row=document.createElement('div');row.className='nian-sentence';const button=document.createElement('button');button.type='button';button.className='nian-speaker';button.textContent='🔊';button.setAttribute('aria-label','Listen: '+sentence);button.title='Listen 听一听';const line=document.createElement('div');line.className='nian-sentence-text';line.textContent=sentence;button.onclick=()=>{if(activeRow===row)stopReading();else playRows([row])};row.append(button,line);group.append(row)}textBox.append(group)}}
+function playRows(rows){stopReading();if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){audioStatus.textContent='Mandarin audio is unavailable in this browser.';return}window.speechSynthesis.cancel();const generation=audioGeneration;readBtn.setAttribute('aria-pressed','true');function play(i){if(generation!==audioGeneration)return;if(i>=rows.length){stopReading();return}const row=rows[i];activeRow=row;row.classList.add('is-speaking');row.querySelector('button').textContent='■';const utterance=new SpeechSynthesisUtterance(row.dataset.zh);activeUtterance=utterance;utterance.lang='zh-CN';const voices=window.speechSynthesis.getVoices();const voice=voices.find(v=>/^zh[-_]CN$/i.test(v.lang))||voices.find(v=>/^zh/i.test(v.lang)&&!/HK/i.test(v.lang));if(voice)utterance.voice=voice;utterance.rate=slowReading?0.72:0.95;audioStatus.textContent=rows.length>1?'Reading sentence '+(i+1)+' of '+rows.length:'正在朗读 · Reading';utterance.onend=()=>{if(generation!==audioGeneration)return;row.classList.remove('is-speaking');row.querySelector('button').textContent='🔊';activeRow=null;activeUtterance=null;play(i+1)};utterance.onerror=()=>{if(generation!==audioGeneration)return;stopReading(false);audioStatus.textContent='Audio could not play. Check your device’s Mandarin speech settings.'};window.speechSynthesis.resume();window.speechSynthesis.speak(utterance)}play(0)}
+function drawReading(){stopReading();textBox.replaceChildren();for(const paragraph of paragraphs[page]){const group=document.createElement('div');group.className='nian-paragraph';for(const sentence of paragraph){const row=document.createElement('div');row.className='nian-sentence';const button=document.createElement('button');button.type='button';button.className='nian-speaker';button.textContent='🔊';button.setAttribute('aria-label','Listen: '+sentence);button.title='Listen 听一听';const line=document.createElement('div');line.className='nian-sentence-text';row.dataset.zh=sentence;renderNianPinyin(line,sentence);button.onclick=()=>{if(activeRow===row)stopReading();else playRows([row])};row.append(button,line);group.append(row)}textBox.append(group)}}
 function draw(){drawReading();pic.hidden=true;imageStatus.hidden=true;pic.onload=()=>{pic.hidden=false;imageStatus.hidden=true};pic.onerror=()=>{pic.hidden=true;imageStatus.hidden=false};pic.alt=labels[page];pic.src='./nian-'+(page+1)+'.webp';book.querySelector('.nian-count').textContent=labels[page]+' · '+(page+1)+' / '+labels.length;prev.disabled=page===0;next.disabled=page===labels.length-1;[...dots.children].forEach((b,i)=>b.setAttribute('aria-current',i===page?'page':'false'))}
 labels.forEach((label,i)=>{const b=document.createElement('button');b.type='button';b.textContent=i===0?'封面':String(i);b.setAttribute('aria-label',label);b.onclick=()=>{page=i;draw()};dots.append(b)});
 readBtn.onclick=()=>{if(activeUtterance)stopReading();else playRows([...textBox.querySelectorAll('.nian-sentence')])};slowBtn.onclick=()=>{slowReading=!slowReading;slowBtn.setAttribute('aria-pressed',String(slowReading));if(activeUtterance)stopReading()};stopBtn.onclick=()=>stopReading();
