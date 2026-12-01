@@ -36,8 +36,8 @@ const nianPinyin={
     "hēi",
     "hēi",
     "de",
-    "hǎi",
-    "dǐ",
+    "hái",
+    "dí",
     "pǎo",
     "dào",
     "dì",
@@ -54,7 +54,7 @@ const nianPinyin={
     "a",
     "yáng",
     "a",
-    "tǒng",
+    "tóng",
     "tǒng",
     "bèi",
     "nián",
@@ -79,7 +79,7 @@ const nianPinyin={
     "hou",
     "yǒu",
     "ge",
-    "lǎo",
+    "láo",
     "qǐ",
     "gài",
     "qiāo",
@@ -87,7 +87,7 @@ const nianPinyin={
     "zhú",
     "zhàng",
     "shuō",
-    "wǒ",
+    "wó",
     "yǒu",
     "bàn",
     "fǎ"
@@ -104,7 +104,7 @@ const nianPinyin={
     "hóng",
     "dēng",
     "long",
-    "bǎo",
+    "báo",
     "guǎn",
     "nián",
     "shòu",
@@ -119,7 +119,7 @@ const nianPinyin={
     "lā"
   ],
   "老乞丐还叫大家在外面放鞭炮。": [
-    "lǎo",
+    "láo",
     "qǐ",
     "gài",
     "hái",
@@ -142,7 +142,7 @@ const nianPinyin={
     "ya"
   ],
   "好可怕，刺得眼睛好疼啊，震得耳朵也好疼啊，头都疼啦！": [
-    "hǎo",
+    "háo",
     "kě",
     "pà",
     "cì",
@@ -156,7 +156,7 @@ const nianPinyin={
     "de",
     "ěr",
     "duo",
-    "yě",
+    "yé",
     "hǎo",
     "téng",
     "a",
@@ -186,7 +186,7 @@ const nianPinyin={
     "le",
     "jì",
     "niàn",
-    "dǎ",
+    "dá",
     "pǎo",
     "nián",
     "shòu",
@@ -265,7 +265,11 @@ const original=tabs.querySelector('#nianOriginalTab'),story=tabs.querySelector('
 const textBox=book.querySelector('.nian-text'),audioStatus=book.querySelector('.nian-audio-status'),readBtn=book.querySelector('[data-nian-read]'),slowBtn=book.querySelector('[data-nian-slow]'),stopBtn=book.querySelector('[data-nian-stop]');
 let audioGeneration=0,activeUtterance=null,activeRow=null,slowReading=false;
 function stopReading(clearStatus=true){audioGeneration++;if(activeUtterance)window.speechSynthesis?.cancel();activeUtterance=null;if(activeRow){activeRow.classList.remove('is-speaking');activeRow.querySelector('button').textContent='🔊';activeRow=null}readBtn.setAttribute('aria-pressed','false');if(clearStatus)audioStatus.textContent=''}
-function playRows(rows){stopReading();if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){audioStatus.textContent='Mandarin audio is unavailable in this browser.';return}window.speechSynthesis.cancel();const generation=audioGeneration;readBtn.setAttribute('aria-pressed','true');function play(i){if(generation!==audioGeneration)return;if(i>=rows.length){stopReading();return}const row=rows[i];activeRow=row;row.classList.add('is-speaking');row.querySelector('button').textContent='■';const utterance=new SpeechSynthesisUtterance(row.dataset.zh);activeUtterance=utterance;utterance.lang='zh-CN';const voices=window.speechSynthesis.getVoices();const voice=voices.find(v=>/^zh[-_]CN$/i.test(v.lang))||voices.find(v=>/^zh/i.test(v.lang)&&!/HK/i.test(v.lang));if(voice)utterance.voice=voice;utterance.rate=slowReading?0.72:0.95;audioStatus.textContent=rows.length>1?'Reading sentence '+(i+1)+' of '+rows.length:'正在朗读 · Reading';utterance.onend=()=>{if(generation!==audioGeneration)return;row.classList.remove('is-speaking');row.querySelector('button').textContent='🔊';activeRow=null;activeUtterance=null;play(i+1)};utterance.onerror=()=>{if(generation!==audioGeneration)return;stopReading(false);audioStatus.textContent='Audio could not play. Check your device’s Mandarin speech settings.'};window.speechSynthesis.resume();window.speechSynthesis.speak(utterance)}play(0)}
+// Speech-only phonetic override: 同 (tóng) has the same initial and final as 统,
+// and forces the first syllable of 统统 to the second tone in browser voices.
+// The original Chinese sentence and displayed pinyin are never modified.
+function nianSpeechText(zh){return zh.replace(/统统/g,'同统')}
+function playRows(rows){stopReading();if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){audioStatus.textContent='Mandarin audio is unavailable in this browser.';return}window.speechSynthesis.cancel();const generation=audioGeneration;readBtn.setAttribute('aria-pressed','true');function play(i){if(generation!==audioGeneration)return;if(i>=rows.length){stopReading();return}const row=rows[i];activeRow=row;row.classList.add('is-speaking');row.querySelector('button').textContent='■';const utterance=new SpeechSynthesisUtterance(nianSpeechText(row.dataset.zh));activeUtterance=utterance;utterance.lang='zh-CN';const voices=window.speechSynthesis.getVoices();const voice=voices.find(v=>/^zh[-_]CN$/i.test(v.lang))||voices.find(v=>/^zh/i.test(v.lang)&&!/HK/i.test(v.lang));if(voice)utterance.voice=voice;utterance.rate=slowReading?0.72:0.95;audioStatus.textContent=rows.length>1?'Reading sentence '+(i+1)+' of '+rows.length:'正在朗读 · Reading';utterance.onend=()=>{if(generation!==audioGeneration)return;row.classList.remove('is-speaking');row.querySelector('button').textContent='🔊';activeRow=null;activeUtterance=null;play(i+1)};utterance.onerror=()=>{if(generation!==audioGeneration)return;stopReading(false);audioStatus.textContent='Audio could not play. Check your device’s Mandarin speech settings.'};window.speechSynthesis.resume();window.speechSynthesis.speak(utterance)}play(0)}
 function drawReading(){stopReading();textBox.replaceChildren();for(const paragraph of paragraphs[page]){const group=document.createElement('div');group.className='nian-paragraph';for(const sentence of paragraph){const row=document.createElement('div');row.className='nian-sentence';const button=document.createElement('button');button.type='button';button.className='nian-speaker';button.textContent='🔊';button.setAttribute('aria-label','Listen: '+sentence);button.title='Listen 听一听';const line=document.createElement('div');line.className='nian-sentence-text';row.dataset.zh=sentence;renderNianPinyin(line,sentence);button.onclick=()=>{if(activeRow===row)stopReading();else playRows([row])};row.append(button,line);group.append(row)}textBox.append(group)}}
 function draw(){drawReading();pic.hidden=true;imageStatus.hidden=true;pic.onload=()=>{pic.hidden=false;imageStatus.hidden=true};pic.onerror=()=>{pic.hidden=true;imageStatus.hidden=false};pic.alt=labels[page];pic.src='./nian-'+(page+1)+'.webp';book.querySelector('.nian-count').textContent=labels[page]+' · '+(page+1)+' / '+labels.length;prev.disabled=page===0;next.disabled=page===labels.length-1;[...dots.children].forEach((b,i)=>b.setAttribute('aria-current',i===page?'page':'false'))}
 labels.forEach((label,i)=>{const b=document.createElement('button');b.type='button';b.textContent=i===0?'封面':String(i);b.setAttribute('aria-label',label);b.onclick=()=>{page=i;draw()};dots.append(b)});
