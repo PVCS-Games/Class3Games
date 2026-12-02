@@ -2,20 +2,16 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LLC Book 3 · 新地址</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLC Book 3 · 第 1–4 课</title>
 <script>
-const destination = new URL('../llcb3/', window.location.href);
-const params = new URLSearchParams(window.location.search);
-const lesson = params.get('chapter');
-if (/^[1-4]$/.test(lesson || '')) destination.pathname += 'lesson-' + lesson + '/';
-else if (params.has('view')) destination.pathname += 'lesson-1/';
-params.delete('chapter');
-destination.search = params;
+const destination = new URL('../llcb3/lesson1-4/', window.location.href);
+destination.search = window.location.search;
+
 destination.hash = window.location.hash;
 window.location.replace(destination);
 </script>
-<noscript><meta http-equiv="refresh" content="0;url=../llcb3/"></noscript>
+<noscript><meta http-equiv="refresh" content="0;url=../llcb3/lesson1-4/"></noscript>
 </head>
-<body><a href="../llcb3/">打开 LLC Book 3 第 1–4 课</a></body>
+<body><a href="../llcb3/lesson1-4/">打开 LLC Book 3 第 1–4 课</a></body>
 </html>

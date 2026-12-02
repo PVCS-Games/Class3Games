@@ -1,8 +1,9 @@
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(window.location.search);
-const chapter = Number(document.body.dataset.lesson) - 1;
-const initialMode = ['dialogue', 'quiz'].includes(params.get('view')) ? params.get('view') : 'cards';
-const state = { card: 0, mode: initialMode, traditional: false, cardBack: false, quiz: null };
+const requestedChapter = Number(params.get('chapter'));
+const initialChapter = Number.isInteger(requestedChapter) && requestedChapter >= 1 && requestedChapter <= chapters.length
+  ? requestedChapter - 1 : 0;
+const state = { chapter: initialChapter, card: 0, mode: params.get('view') === 'dialogue' ? 'dialogue' : 'cards', traditional: false, cardBack: false, quiz: null };
 const textbookRecordingIds = [
   '1l3JHhfc3MeAbODyQB1iRVmmAAPgcZ96r',
   '17HjCH9VyDljHkwMYGqtNcDO1ZaK3tvE4',
@@ -10,7 +11,7 @@ const textbookRecordingIds = [
   '1lSwM1MLDdTq8-LAgLihEKY9B-DE34Xu7'
 ];
 const language = () => state.traditional ? 'zh-TW' : 'zh-CN';
-const words = () => chapters[chapter].words;
+const words = () => chapters[state.chapter].words;
 const spelling = word => word[state.traditional ? 'traditional' : 'simplified'];
 const lessonDialogues = [[
   ['老师', '同学们，欢迎你们回来上课。'],
@@ -219,14 +220,14 @@ function quizView() {
 
 function lessonImage() {
   const image = node('img', undefined, 'lesson-image');
-  image.src = `../lesson-texts/lesson-${chapter + 1}.png`;
-  image.alt = `第${chapter + 1}课《${chapters[chapter].title}》课本截图`;
+  image.src = `./lesson-texts/lesson-${state.chapter + 1}.png`;
+  image.alt = `第${state.chapter + 1}课《${chapters[state.chapter].title}》课本截图`;
   return image;
 }
 
 function chapterAudio() {
-  const title = chapters[chapter].title;
-  const base = 'https://drive.google.com/file/d/' + textbookRecordingIds[chapter];
+  const title = chapters[state.chapter].title;
+  const base = 'https://drive.google.com/file/d/' + textbookRecordingIds[state.chapter];
   const panel = node('div', undefined, 'chapter-audio');
   const player = node('div');
   const open = node('a', '在新窗口打开音频 · Open audio');
@@ -250,11 +251,11 @@ function chapterAudio() {
 
 function dialogueView() {
   const activity = $('activity');
-  activity.append(node('h2', chapters[chapter].title), chapterAudio());
+  activity.append(node('h2', chapters[state.chapter].title), chapterAudio());
   const list = node('ul', undefined, 'dialogue-list');
   const notice = node('p', '', 'notice hint');
   notice.setAttribute('role', 'status');
-  lessonDialogues[chapter].forEach(([speaker, text], index) => {
+  lessonDialogues[state.chapter].forEach(([speaker, text], index) => {
     const row = node('li', undefined, 'dialogue-line');
     const line = node('p', undefined, 'dialogue-text');
     line.append(node('strong', speaker + '：', 'dialogue-speaker'), text);
@@ -270,15 +271,15 @@ function dialogueView() {
 
 function render() {
   const url = new URL(window.location.href);
-  if (state.mode === 'cards') url.searchParams.delete('view');
-  else url.searchParams.set('view', state.mode);
-  if (url.href !== window.location.href) history.replaceState(null, '', url);
-
-  for (const link of $('chapters').querySelectorAll('a')) {
-    const destination = new URL(`../lesson-${link.dataset.lesson}/`, window.location.href);
-    if (state.mode !== 'cards') destination.searchParams.set('view', state.mode);
-    link.href = destination;
+  if (state.mode === 'dialogue') {
+    url.searchParams.set('view', 'dialogue');
+    url.searchParams.set('chapter', state.chapter + 1);
+  } else if (url.searchParams.get('view') === 'dialogue') {
+    url.searchParams.delete('view');
+    url.searchParams.set('chapter', state.chapter + 1);
   }
+  if (url.href !== window.location.href) history.replaceState(null, '', url);
+  [...$('chapters').children].forEach((el, i) => el.setAttribute('aria-pressed', i === state.chapter));
   for (const key of ['cards', 'quiz', 'dialogue']) {
     $(key).setAttribute('aria-pressed', key === state.mode);
   }
@@ -291,6 +292,21 @@ function render() {
   else dialogueView();
 }
 
+chapters.forEach((chapter, index) => {
+  const tab = button('', () => {
+    if (state.chapter === index) return;
+    if (state.mode === 'dialogue') {
+      window.speechSynthesis?.cancel();
+    }
+    state.chapter = index;
+    state.card = 0;
+    state.cardBack = false;
+    if (state.mode === 'quiz') startQuiz();
+    else render();
+  });
+  tab.append(node('strong', `第${index + 1}课 · ${chapter.title}`), node('small', `${chapter.english} · ${chapter.words.length}`));
+  $('chapters').append(tab);
+});
 $('cards').onclick = () => {
   if (state.mode === 'cards') return;
   if (state.mode === 'dialogue') window.speechSynthesis?.cancel();
@@ -310,5 +326,4 @@ $('dialogue').onclick = () => {
   render();
 };
 $('script').onclick = () => { state.traditional = !state.traditional; render(); };
-if (state.mode === 'quiz') startQuiz();
-else render();
+render();
