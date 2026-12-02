@@ -1,0 +1,1187 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的＿＿＿＿派对日记</title>
+<style>
+:root { color-scheme: light; --ink: #302820; --muted: #695448; --line: #e2d1c3; --paper: #fffdfa; --accent: #973e27; --light: #fbede1; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #f6ede4; color: var(--ink); font: 1rem/1.6 "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif; overflow-wrap: anywhere; }
+main { max-width: 70rem; margin: auto; padding: clamp(1rem, 4vw, 3rem); }
+header { background: #703522; color: #fff7ec; padding: clamp(1.3rem, 4vw, 2.6rem); border-radius: 1.15rem; }
+header p { margin: .2rem 0 0; }
+h1, h2, h3, .sentence { font-family: KaiTi, STKaiti, "Kaiti SC", "Noto Serif CJK SC", serif; }
+h1 { margin: 0; line-height: 1.25; font-size: clamp(2rem, 6vw, 3.1rem); }
+h2 { margin: 0 0 .4rem; font-size: 1.5rem; }
+h3 { margin: 0; font-size: 1.2rem; }
+.language-controls { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: .85rem; }
+.language-controls label { display: flex; align-items: center; gap: .35rem; color: inherit; }
+.language-controls input { width: 1.15rem; height: 1.15rem; accent-color: #973e27; }
+.language-help { display: none; color: var(--muted); font: 400 .9rem/1.45 system-ui, sans-serif; margin-top: .15rem; }
+.show-pinyin .language-help[data-lang="pinyin"], .show-english .language-help[data-lang="english"] { display: block; }
+header .language-help, .submit-diary .language-help { color: inherit; }
+.sentence > label { max-width: 100%; }
+.word-list { display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
+.word-item { break-inside: avoid; }
+.preview .language-lines { margin: .45rem 0 .8rem; }
+.words, .guide { color: var(--muted); }
+.words { margin: 1rem 0; }
+.layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+form { display: grid; min-width: 0; gap: .8rem; }
+section, .preview { background: var(--paper); border: 1px solid var(--line); border-radius: .85rem; padding: 1rem; min-width: 0; }
+.preview { position: sticky; top: 1rem; border-top: .28rem solid var(--accent); }
+.guide { margin: .2rem 0 .65rem; font-size: .9rem; }
+.sentence { display: flex; flex-wrap: wrap; gap: .2rem .3rem; align-items: baseline; font-size: 1.16rem; line-height: 1.75; }
+.progress { margin: .3rem 0 .8rem; color: var(--muted); font-size: .9rem; }
+input { min-width: 0; max-width: 100%; width: min(100%, var(--blank, 12rem)); padding: .32rem .5rem; border: 1px solid #ac7965; border-bottom-width: 2px; border-radius: .36rem; font: inherit; color: var(--ink); background: #fff9f2; }
+select { max-width: 100%; padding: .45rem .75rem; border: 1px solid #ac7965; border-radius: .36rem; color: var(--ink); background: #fff9f2; font: inherit; }
+.submit-diary { border: 0; border-radius: .4rem; padding: .55rem 1rem; background: var(--accent); color: white; font: inherit; font-weight: 650; cursor: pointer; }
+.submit-diary:disabled { opacity: .67; cursor: default; }
+.submit-diary:focus-visible { outline: 3px solid #a44830; outline-offset: 2px; }
+.submission-status { font-size: .9rem; color: var(--muted); }
+.topic { display: flex; gap: .5rem 1rem; align-items: center; flex-wrap: wrap; margin-top: 1rem; }
+input::placeholder { color: #795a49; opacity: 1; }
+input:focus, select:focus-visible, summary:focus-visible { outline: 3px solid #a44830; outline-offset: 2px; }
+details { margin-top: .55rem; }
+summary { width: fit-content; cursor: pointer; color: var(--accent); font-weight: 650; min-height: 2rem; }
+.example { margin: .25rem 0 0; padding: .55rem .7rem; background: var(--light); border-radius: .4rem; }
+.suggestions { margin: .65rem 0 0; padding: .55rem .7rem .7rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--light); }
+.suggestions legend { padding: 0 .3rem; color: var(--accent); font-weight: 650; }
+.suggestion-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .55rem; }
+.diary-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); gap: .55rem; }
+.diary-fields input { width: 100%; }
+.diary-fields label, .suggestion-fields label { display: block; margin-bottom: .15rem; font-size: .9rem; color: var(--muted); }
+.suggestion-fields select { width: 100%; min-height: 2.75rem; background: var(--paper); }
+.example p, .preview p { margin: .28rem 0; }
+#diary { margin: .55rem 0 1rem; }
+.example .diary-date, #diary .diary-date { font: inherit; font-size: .9rem; color: var(--muted); }
+#diary .diary-body { text-indent: 2em; font-family: KaiTi, STKaiti, "Kaiti SC", serif; font-size: 1.12rem; }
+.blank { color: var(--muted); letter-spacing: .05em; }
+@media (max-width: 760px) { .layout { grid-template-columns: minmax(0, 1fr); } .preview { position: static; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1 data-language-help>我的＿＿＿＿派对日记</h1>
+<p data-language-help>先选一个主题，写上日期、星期和天气，再写五句话。可以从建议框选词，也可以自己打字。</p>
+<div class="language-controls" aria-label="语言辅助 · Language support">
+<label><input id="toggle-english" type="checkbox"> English</label>
+<label><input id="toggle-pinyin" type="checkbox"> Pinyin</label>
+</div>
+</header>
+<div class="topic"><label for="topic"><strong data-language-help>可选主题</strong></label>
+<select id="topic">
+<option value="birthday" data-choice-label>我的生日派对</option>
+<option value="halloween" data-choice-label>我的万圣节派对</option>
+<option value="thanksgiving" data-choice-label>我的感恩节派对</option>
+</select></div>
+<p class="words" id="words"></p>
+<div class="layout">
+<form id="worksheet" autocomplete="off">
+<section aria-labelledby="title-heading">
+<h2 id="title-heading" data-language-help>姓名和日记题目</h2>
+<div class="sentence"><label for="student-name" data-language-help>我的姓名</label><input id="student-name" type="text" data-language-placeholder placeholder="填写姓名" autocomplete="name"></div>
+<p class="guide" data-language-help>想想这一天最特别的事，把它写成一个短题目。</p>
+<div class="sentence"><label for="title" data-language-help>我的题目</label><input id="title" type="text" data-language-placeholder placeholder="我的＿＿＿＿派对日记" style="--blank: 17rem"></div>
+<details><summary data-language-help>看题目例子</summary><div class="example" id="title-ideas"></div></details>
+</section>
+<section aria-labelledby="date-heading">
+<h2 id="date-heading" data-language-help>写日期、星期和天气</h2>
+<div class="diary-fields">
+<div><label for="diary-month" data-language-help>月</label><input id="diary-month" type="text" inputmode="numeric" data-language-placeholder placeholder="例如 11"></div>
+<div><label for="diary-day" data-language-help>日</label><input id="diary-day" type="text" inputmode="numeric" data-language-placeholder placeholder="例如 26"></div>
+<div><label for="diary-weekday" data-language-help>星期</label><input id="diary-weekday" type="text" data-language-placeholder placeholder="例如 四"></div>
+<div><label for="diary-weather" data-language-help>天气</label><input id="diary-weather" type="text" data-language-placeholder placeholder="例如 晴"></div>
+</div>
+</section>
+<div id="prompts" style="display: contents"></div>
+</form>
+<aside class="preview" aria-labelledby="preview-heading">
+<h2 id="preview-heading" data-language-help>整篇日记预览</h2>
+<div id="progress" class="progress" role="status"></div>
+<article id="diary" aria-label="你的日记"></article>
+<button class="submit-diary" id="submit-diary" type="button" aria-describedby="submission-status" data-language-help>提交日记</button>
+<p id="submission-status" class="submission-status" role="status"></p>
+<details>
+<summary data-language-help>看完整日记范文</summary>
+<div id="model" class="example"></div>
+</details>
+</aside>
+</div>
+</main>
+<script>
+const languageHelp = Object.assign(Object.create(null), {
+"我的＿＿＿＿派对日记": [
+"Wǒ de ____ pàiduì rìjì",
+"My ____ Party Diary"
+],
+"先选一个主题，写上日期、星期和天气，再写五句话。可以从建议框选词，也可以自己打字。": [
+"xiān xuǎn yī gè zhǔ tí， xiě shàng rì qī, xīngqī hé tiānqì， zài xiě wǔ jù huà. kě yǐ cóng jiàn yì kuàng xuǎn cí， yě kě yǐ zì jǐ dǎ zì.",
+"Choose a topic, fill in the date, weekday, and weather, then write five sentences. Pick suggestions or type your own answers."
+],
+"可选主题": [
+"Kě xuǎn zhǔtí",
+"Available topics"
+],
+"我的生日派对": [
+"Wǒ de shēngrì pàiduì",
+"My Birthday Party"
+],
+"我的万圣节派对": [
+"Wǒ de Wànshèngjié pàiduì",
+"My Halloween Party"
+],
+"我的感恩节派对": [
+"Wǒ de Gǎn’ēnjié pàiduì",
+"My Thanksgiving Party"
+],
+"姓名和日记题目": [
+"xìng míng hé rìjì tímù",
+"Name and diary title"
+],
+"我的姓名": [
+"wǒ de xìng míng",
+"My name"
+],
+"填写姓名": [
+"tián xiě xìng míng",
+"Enter your name"
+],
+"想想这一天最特别的事，把它写成一个短题目。": [
+"xiǎng xiǎng zhè yī tiān zuì tè bié de shì， bǎ tā xiě chéng yī gè duǎn tímù .",
+"Think of what made this day special and turn it into a short title."
+],
+"我的题目": [
+"wǒ de tímù",
+"My title"
+],
+"看题目例子": [
+"kàn tímù lì zǐ",
+"See title ideas"
+],
+"写日期、星期和天气": [
+"xiě rì qī, xīngqī hé tiānqì",
+"Date, weekday, and weather"
+],
+"月": [
+"yuè",
+"Month"
+],
+"日": [
+"rì",
+"Day"
+],
+"星期": [
+"xīngqī",
+"Weekday"
+],
+"天气": [
+"tiānqì",
+"Weather"
+],
+"例如 11": [
+"lì rú 11",
+"e.g. 11"
+],
+"例如 26": [
+"lì rú 26",
+"e.g. 26"
+],
+"例如 四": [
+"lì rú sì",
+"e.g. Thursday"
+],
+"例如 晴": [
+"lì rú qíng",
+"e.g. sunny"
+],
+"整篇日记预览": [
+"zhěng piān rìjì yù lǎn",
+"Full diary preview"
+],
+"提交日记": [
+"tí jiāo rìjì",
+"Submit diary"
+],
+"看完整日记范文": [
+"kàn wán zhěng rìjì fàn wén",
+"See the full sample diary"
+],
+"看例句": [
+"kàn lì jù",
+"See an example"
+],
+"第一句示范": [
+"dì yī jù shì fàn",
+"First-sentence examples"
+],
+"词语建议": [
+"cí yǔ jiàn yì",
+"Word suggestions"
+],
+"选一个词或短语": [
+"xuǎn yī gè cí huò duǎn yǔ",
+"Choose a word or phrase"
+],
+"自己写答案": [
+"zì jǐ xiě dá àn",
+"Type my own answer"
+],
+"关键词": [
+"guān jiàn cí",
+"Key words"
+],
+"还没写题目": [
+"hái méi xiě tímù",
+"No title yet"
+],
+"① 你庆祝什么？和谁、在哪里庆祝？": [
+"① Nǐ qìngzhù shénme? Hé shéi, zài nǎlǐ qìngzhù?",
+"1. What did you celebrate, and with whom and where?"
+],
+"写你庆祝什么、和谁一起庆祝，还有在哪里开派对。": [
+"xiě nǐ qìng zhù shén me, hé shéi yìqǐ qìng zhù， hái yǒu zài nǎ lǐ kāi pàiduì .",
+"Say what you celebrated, who was with you, and where the party took place."
+],
+"写庆祝的日子": [
+"xiě qìng zhù de rì zǐ",
+"Name the occasion"
+],
+"写和谁一起": [
+"xiě hé shéi yìqǐ",
+"Say who was with you"
+],
+"写地点": [
+"xiě de diǎn",
+"Name the place"
+],
+"② 你们先做了什么？": [
+"② nǐ men xiān zuò le shén me？",
+"2. What did you do first?"
+],
+"想一想，派对开始后，你们一起做的第一件事是什么？": [
+"xiǎng yī xiǎng， pài duì kāi shǐ hòu， nǐ men yìqǐ zuò de dì yī jiàn shì shì shén me？",
+"Think of the first thing you did together at the party."
+],
+"写第一件事": [
+"xiě dì yī jiàn shì",
+"Write the first activity"
+],
+"③ 接下来，你们又做了什么？": [
+"③ jiē xià lái， nǐ men yòu zuò le shén me？",
+"3. What did you do next?"
+],
+"写一件后来做的事。": [
+"xiě yī jiàn hòu lái zuò de shì.",
+"Write one thing you did next."
+],
+"写接着做的事": [
+"xiě jiē zhe zuò de shì",
+"Write the next activity"
+],
+"④ 你记得哪件好玩的事？": [
+"④ Nǐ jìde nǎ jiàn hǎowán de shì?",
+"4. What funny or fun moment do you remember?"
+],
+"想一想，有没有谁说了一句好玩的话，或做了一件让你笑的事？": [
+"xiǎng yī xiǎng， yǒu méi yǒu shéi shuō le yī jù hǎo wán de huà， huò zuò le yī jiàn ràng nǐ xiào de shì？",
+"Did anyone say or do something that made you laugh?"
+],
+"写一件好玩的事": [
+"xiě yī jiàn hǎo wán de shì",
+"Write a fun memory"
+],
+"⑤ 派对结束时，你有什么感觉？为什么？": [
+"⑤ pài duì jié shù shí， nǐ yǒu shén me gǎn jué？ wèi shén me？",
+"5. How did you feel when the party ended, and why?"
+],
+"心情词　开心 · 兴奋 · 幸福 · 舍不得": [
+"Xīnqíng cí · kāixīn · xīngfèn · xìngfú · shěbude",
+"Feeling words · happy · excited · very happy · sad to say goodbye"
+],
+"写你的感觉": [
+"xiě nǐ de gǎn jué",
+"Write how you felt"
+],
+"写你的理由": [
+"xiě nǐ de lǐ yóu",
+"Write why you felt that way"
+],
+"比如玩游戏或唱生日歌。": [
+"bǐ rú wán yóu xì huò chàng shēng rì gē.",
+"For example, play a game or sing Happy Birthday."
+],
+"比如吹蜡烛、吃蛋糕或拆礼物。": [
+"bǐ rú chuī là zhú, chī dàn gāo huò chāi lǐ wù.",
+"For example, blow out candles, eat cake, or open presents."
+],
+"比如戴上面具或做南瓜灯。": [
+"bǐ rú dài shàng miàn jù huò zuò nán guā dēng.",
+"For example, put on masks or make a jack-o’-lantern."
+],
+"比如玩游戏或分享糖果。": [
+"bǐ rú wán yóu xì huò fēn xiǎng táng guǒ.",
+"For example, play games or share candy."
+],
+"比如摆碗筷或准备红薯和玉米。": [
+"bǐ rú bǎi wǎn kuài huò zhǔn bèi hóng shǔ hé yù mǐ.",
+"For example, set the table or prepare sweet potatoes and corn."
+],
+"比如分享美食或轮流说谢谢。": [
+"bǐ rú fēn xiǎng měi shí huò lún liú shuō xiè xiè.",
+"For example, share food or take turns giving thanks."
+],
+"难忘的草莓蛋糕": [
+"nán wàng de cǎo méi dàn gāo",
+"A Strawberry Cake to Remember"
+],
+"朋友给我的惊喜": [
+"péngyou gěi wǒ de jīng xǐ",
+"A Surprise from My Friends"
+],
+"小猫和小南瓜": [
+"xiǎo māo hé xiǎo nán guā",
+"Kittens and Little Pumpkins"
+],
+"我们一起分糖果": [
+"wǒ men yìqǐ fēn táng guǒ",
+"Sharing Candy Together"
+],
+"奶奶家的感恩节": [
+"nǎinai jiā de gǎn ēn jié",
+"Thanksgiving at Grandma’s"
+],
+"一起分享南瓜派": [
+"yìqǐ fēn xiǎng nán guā pài",
+"Sharing Pumpkin Pie"
+],
+"生日蛋糕": [
+"shēngrì dàngāo",
+"birthday cake"
+],
+"蜡烛": [
+"làzhú",
+"candle"
+],
+"许愿": [
+"xǔyuàn",
+"make a wish"
+],
+"装扮": [
+"zhuāngbàn",
+"dress up"
+],
+"南瓜灯": [
+"nánguādēng",
+"jack-o’-lantern"
+],
+"糖果": [
+"tángguǒ",
+"candy"
+],
+"团聚": [
+"tuánjù",
+"get together"
+],
+"分享": [
+"fēnxiǎng",
+"share"
+],
+"感谢": [
+"gǎnxiè",
+"give thanks"
+],
+"我的生日": [
+"wǒ de shēngrì",
+"my birthday"
+],
+"我妹妹的生日": [
+"wǒ mèimei de shēng rì",
+"my younger sister’s birthday"
+],
+"我哥哥的生日": [
+"wǒ gēge de shēng rì",
+"my older brother’s birthday"
+],
+"朋友们": [
+"péngyoumen",
+"my friends"
+],
+"爸爸妈妈": [
+"bàba māma",
+"Mom and Dad"
+],
+"同学们": [
+"tóng xué men",
+"my classmates"
+],
+"家人和朋友": [
+"jiā rén hé péngyou",
+"my family and friends"
+],
+"家里": [
+"jiālǐ",
+"home"
+],
+"公园里": [
+"gōng yuán lǐ",
+"the park"
+],
+"奶奶家": [
+"nǎinai jiā",
+"Grandma’s house"
+],
+"挂气球": [
+"guà qì qiú",
+"put up balloons"
+],
+"玩猜谜游戏": [
+"wán cāi mí yóu xì",
+"played a guessing game"
+],
+"玩游戏": [
+"wán yóu xì",
+"played games"
+],
+"唱生日歌": [
+"chàng shēng rì gē",
+"sang Happy Birthday"
+],
+"吹蜡烛、许愿": [
+"chuī là zhú, xǔ yuàn",
+"blew out the candles and made a wish"
+],
+"分享草莓蛋糕": [
+"fēn xiǎng cǎo méi dàn gāo",
+"shared strawberry cake"
+],
+"打开生日礼物": [
+"dǎ kāi shēng rì lǐ wù",
+"opened birthday presents"
+],
+"拍了一张合照": [
+"pāi le yī zhāng hé zhào",
+"took a group photo"
+],
+"弟弟的鼻子上沾了一点奶油，大家都笑了": [
+"dìdi de bí zǐ shàng zhān le yī diǎn nǎi yóu， dà jiā dōu xiào le",
+"my little brother got frosting on his nose, and everyone laughed"
+],
+"朋友们突然拿出一张大卡片": [
+"péngyoumen tū rán ná chū yī zhāng dà kǎ piàn",
+"my friends surprised me with a big card"
+],
+"气球飞起来了，大家都跑去追": [
+"qì qiú fēi qǐ lái le， dà jiā dōu pǎo qù zhuī",
+"a balloon flew away, and everyone ran after it"
+],
+"开心": [
+"kāixīn",
+"happy"
+],
+"惊喜": [
+"jīng xǐ",
+"pleasantly surprised"
+],
+"幸福": [
+"xìngfú",
+"very happy"
+],
+"舍不得": [
+"shěbude",
+"sad to say goodbye"
+],
+"兴奋": [
+"xīngfèn",
+"excited"
+],
+"满足": [
+"mǎn zú",
+"content"
+],
+"朋友们来陪我过生日": [
+"péngyoumen lái péi wǒ guò shēng rì",
+"my friends came to celebrate my birthday"
+],
+"大家为我唱了生日歌": [
+"dà jiā wèi wǒ chàng le shēng rì gē",
+"everyone sang Happy Birthday to me"
+],
+"我还想和大家一起玩": [
+"wǒ hái xiǎng hé dà jiā yìqǐ wán",
+"I wanted to keep playing with everyone"
+],
+"家人给了我一个惊喜": [
+"jiā rén gěi le wǒ yī gè jīng xǐ",
+"my family surprised me"
+],
+"万圣节": [
+"Wànshèngjié",
+"Halloween"
+],
+"万圣节前一天": [
+"Wànshèngjié qián yì tiān",
+"the day before Halloween"
+],
+"哥哥姐姐": [
+"gēge jiějie",
+"my older siblings"
+],
+"我家": [
+"wǒ jiā",
+"my house"
+],
+"朋友家": [
+"péngyou jiā",
+"a friend’s house"
+],
+"教室里": [
+"jiàoshì lǐ",
+"the classroom"
+],
+"戴上面具": [
+"dài shàng miàn jù",
+"put on masks"
+],
+"打扮成小猫": [
+"dǎban chéng xiǎo māo",
+"dressed up as kittens"
+],
+"做了南瓜灯": [
+"zuò le nán guā dēng",
+"made jack-o’-lanterns"
+],
+"在小区里挨家挨户要糖": [
+"zài xiǎo qū lǐ āi jiā āi hù yào táng",
+"went trick-or-treating around the neighborhood"
+],
+"坐在一起分糖果": [
+"zuò zài yìqǐ fēn táng guǒ",
+"sat together and shared candy"
+],
+"玩了猜装扮的游戏": [
+"wán le cāi zhuāng bàn de yóu xì",
+"played a costume guessing game"
+],
+"弟弟戴着南瓜帽跳了出来，我们都笑了": [
+"dìdi dài zhe nán guā mào tiào le chū lái， wǒ men dōu xiào le",
+"my little brother jumped out wearing a pumpkin hat, and we all laughed"
+],
+"朋友学小猫叫，把我逗笑了": [
+"péngyou xué xiǎo māo jiào， bǎ wǒ dòu xiào le",
+"my friend meowed like a kitten and made me laugh"
+],
+"南瓜灯亮了，露出一个大大的笑脸": [
+"nán guā dēng liàng le， lù chū yī gè dà dà de xiào liǎn",
+"the jack-o’-lantern lit up with a big smile"
+],
+"我第一次做了南瓜灯": [
+"wǒ dì yī cì zuò le nán guā dēng",
+"I made a jack-o’-lantern for the first time"
+],
+"大家的装扮很好玩": [
+"dà jiā de zhuāng bàn hěn hǎo wán",
+"everyone had fun costumes"
+],
+"我和朋友一起分享了糖果": [
+"wǒ hé péngyou yìqǐ fēn xiǎng le táng guǒ",
+"I shared candy with my friends"
+],
+"我还想和朋友一起玩": [
+"wǒ hái xiǎng hé péngyou yìqǐ wán",
+"I wanted to keep playing with my friends"
+],
+"感恩节": [
+"Gǎn’ēnjié",
+"Thanksgiving"
+],
+"感恩节前一天": [
+"Gǎn’ēnjié qián yì tiān",
+"the day before Thanksgiving"
+],
+"家人": [
+"jiārén",
+"my family"
+],
+"爸爸妈妈和爷爷奶奶": [
+"bàba māma hé yéye nǎinai",
+"my parents and grandparents"
+],
+"亲戚们": [
+"qīn qī men",
+"my relatives"
+],
+"中文班的同学们": [
+"zhōng wén bān de tóng xué men",
+"my Chinese class classmates"
+],
+"姑姑家": [
+"gū gū jiā",
+"my aunt’s house"
+],
+"中文学校": [
+"zhōng wén xué xiào",
+"Chinese school"
+],
+"摆好碗筷": [
+"bǎi hǎo wǎn kuài",
+"set the table"
+],
+"把红薯和玉米端上桌": [
+"bǎ hóng shǔ hé yù mǐ duān shàng zhuō",
+"brought sweet potatoes and corn to the table"
+],
+"把各家带来的菜摆在桌上": [
+"bǎ gè jiā dài lái de cài bǎi zài zhuō shàng",
+"put the dishes each family brought on the table"
+],
+"分享火鸡和南瓜派": [
+"fēn xiǎng huǒ jī hé nán guā pài",
+"shared turkey and pumpkin pie"
+],
+"轮流说说想感谢谁": [
+"lún liú shuō shuō xiǎng gǎn xiè shéi",
+"took turns saying whom we wanted to thank"
+],
+"听爷爷讲故事": [
+"tīng yéye jiǎng gù shì",
+"listened to Grandpa tell a story"
+],
+"给家人做感谢卡": [
+"gěi jiā rén zuò gǎn xiè kǎ",
+"made thank-you cards for our family"
+],
+"一起分享大家带来的菜": [
+"yìqǐ fēnxiǎng dàjiā dài lái de cài",
+"shared the dishes everyone brought"
+],
+"爷爷学小火鸡叫，把我们都逗笑了": [
+"yéye xué xiǎo huǒ jī jiào， bǎ wǒ men dōu dòu xiào le",
+"Grandpa gobbled like a turkey and made us all laugh"
+],
+"妹妹说红薯比糖还甜，大家都笑了": [
+"mèimei shuō hóng shǔ bǐ táng hái tián， dà jiā dōu xiào le",
+"my little sister said the sweet potatoes were sweeter than candy, and everyone laughed"
+],
+"爷爷讲了一个他小时候闹的笑话": [
+"yéye jiǎng le yī gè tā xiǎo shí hòu nào de xiào huà",
+"Grandpa told a funny story from his childhood"
+],
+"爷爷讲了一个他小时候过节的故事，把我们都逗笑了": [
+"yéye jiǎng le yī gè tā xiǎo shí hòu guò jié de gù shì， bǎ wǒ men dōu dòu xiào le",
+"Grandpa told us about a holiday from his childhood and made us all laugh"
+],
+"我们全家团聚了": [
+"wǒ men quán jiā tuán jù le",
+"our whole family got together"
+],
+"我和大家分享了自己做的菜": [
+"wǒ hé dà jiā fēn xiǎng le zì jǐ zuò de cài",
+"I shared a dish I made"
+],
+"奶奶教我烤红薯": [
+"nǎinai jiào wǒ kǎo hóng shǔ",
+"Grandma taught me to roast sweet potatoes"
+],
+"我还想听爷爷讲故事": [
+"wǒ hái xiǎng tīng yéye jiǎng gù shì",
+"I wanted to hear more of Grandpa’s stories"
+],
+"晴": [
+"qíng",
+"sunny"
+],
+"多云": [
+"duō yún",
+"cloudy"
+],
+"阴": [
+"yīn",
+"overcast"
+],
+"小雨": [
+"xiǎo yǔ",
+"light rain"
+],
+"下雨": [
+"xià yǔ",
+"rainy"
+],
+"雪": [
+"xuě",
+"snow"
+],
+"雨": [
+"yǔ",
+"rain"
+],
+"请先写好姓名、题目、日期、星期、天气和五句话。": [
+"qǐng xiān xiě hǎo xìng míng, tímù , rì qī, xīngqī , tiānqì hé wǔ jù huà.",
+"Please fill in your name, title, date, weekday, weather, and all five sentences."
+],
+"这篇日记已经送出过，请勿重复提交。": [
+"zhè piān rìjì yǐ jīng sòng chū guò， qǐng wù zhòng fù tí jiāo.",
+"This diary has already been sent. Please don’t send it again."
+],
+"正在发送日记……": [
+"zhèng zài fā sòng rìjì ……",
+"Sending your diary…"
+],
+"提交请求已送出。老师可以在 Google 表单的回应中核对。": [
+"tí jiāo qǐng qiú yǐ sòng chū. lǎo shī kě yǐ zài Google biǎo dān de huí yīng zhōng hé duì.",
+"Submission request sent. Your teacher can check whether it arrived in Google Forms."
+],
+"未能完成发送。请检查网络后再试。": [
+"wèi néng wán chéng fā sòng. qǐng jiǎn chá wǎng luò hòu zài shì.",
+"Could not send. Check your connection and try again."
+],
+"星期一": [
+"xīngqī yī",
+"Monday"
+],
+"星期二": [
+"xīngqī èr",
+"Tuesday"
+],
+"星期三": [
+"xīngqī sān",
+"Wednesday"
+],
+"星期四": [
+"xīngqī sì",
+"Thursday"
+],
+"星期五": [
+"xīngqī wǔ",
+"Friday"
+],
+"星期六": [
+"xīngqī liù",
+"Saturday"
+],
+"星期日": [
+"xīngqī rì",
+"Sunday"
+],
+"星期天": [
+"xīngqī tiān",
+"Sunday"
+]
+});
+
+const prompts = [
+  {
+    title: '① 你庆祝什么？和谁、在哪里庆祝？',
+    guide: '写你庆祝什么、和谁一起庆祝，还有在哪里开派对。',
+    frame: '[今天]是{event}，我和{person}一起在{place}开派对庆祝。',
+    fields: {event: '写庆祝的日子', person: '写和谁一起', place: '写地点'}
+  },
+  {
+    title: '② 你们先做了什么？',
+    guide: '想一想，派对开始后，你们一起做的第一件事是什么？',
+    frame: '我们[先]一起{first}。',
+    fields: {first: '写第一件事'}
+  },
+  {
+    title: '③ 接下来，你们又做了什么？',
+    guide: '写一件后来做的事。',
+    frame: '[然后]，我们{next}。',
+    fields: {next: '写接着做的事'}
+  },
+  {
+    title: '④ 你记得哪件好玩的事？',
+    guide: '想一想，有没有谁说了一句好玩的话，或做了一件让你笑的事？',
+    frame: '[最有趣的是]，{memory}。',
+    fields: {memory: '写一件好玩的事'}
+  },
+  {
+    title: '⑤ 派对结束时，你有什么感觉？为什么？',
+    guide: '心情词　开心 · 兴奋 · 幸福 · 舍不得',
+    frame: '[派对结束时]，我觉得很{feeling}，[因为]{reason}。',
+    fields: {feeling: '写你的感觉', reason: '写你的理由'}
+  }
+];
+
+const topics = {
+  birthday: {
+    diaryDate: {'diary-month': '9', 'diary-day': '12', 'diary-weekday': '六', 'diary-weather': '晴'},
+    titles: ['我的生日派对', '难忘的草莓蛋糕', '朋友给我的惊喜'],
+    words: '生日蛋糕（shēngrì dàngāo） · 蜡烛（làzhú） · 许愿（xǔyuàn）',
+    hints: {1: '比如玩游戏或唱生日歌。', 2: '比如吹蜡烛、吃蛋糕或拆礼物。'},
+    suggestions: {
+      event: ["我的生日", "我妹妹的生日", "我哥哥的生日"],
+      person: ["朋友们", "爸爸妈妈", "同学们", "家人和朋友"],
+      place: ["家里", "公园里", "奶奶家"],
+      first: ["挂气球", "玩猜谜游戏", "唱生日歌"],
+      next: ["吹蜡烛、许愿", "分享草莓蛋糕", "打开生日礼物", "拍了一张合照"],
+      memory: ["弟弟的鼻子上沾了一点奶油，大家都笑了", "朋友们突然拿出一张大卡片", "气球飞起来了，大家都跑去追"],
+      feeling: ["开心", "兴奋", "幸福", "舍不得", "惊喜"],
+      reason: ["朋友们来陪我过生日", "大家为我唱了生日歌", "我还想和大家一起玩", "家人给了我一个惊喜"],
+    },
+    pinyin: [
+      'Jīntiān shì wǒ de shēngrì, wǒ hé péngyoumen yìqǐ zài jiālǐ kāi pàiduì qìngzhù.',
+      'Wǒmen xiān yìqǐ wán yóuxì.',
+      'Ránhòu, wǒmen fēnxiǎng cǎoméi dàngāo.',
+      'Zuì yǒuqù de shì, dìdi de bízi shang zhān le yì diǎn nǎiyóu, dàjiā dōu xiào le.',
+      'Pàiduì jiéshù shí, wǒ juéde hěn kāixīn, yīnwèi péngyoumen lái péi wǒ guò shēngrì.'
+    ],
+    sample: {event: '我的生日', person: '朋友们', place: '家里', first: '玩游戏', next: '分享草莓蛋糕', memory: '弟弟的鼻子上沾了一点奶油，大家都笑了', feeling: '开心', reason: '朋友们来陪我过生日'}
+  },
+  halloween: {
+    diaryDate: {'diary-month': '10', 'diary-day': '31', 'diary-weekday': '六', 'diary-weather': '多云'},
+    titles: ['我的万圣节派对', '小猫和小南瓜', '我们一起分糖果'],
+    words: '装扮（zhuāngbàn） · 南瓜灯（nánguādēng） · 糖果（tángguǒ）',
+    hints: {1: '比如戴上面具或做南瓜灯。', 2: '比如玩游戏或分享糖果。'},
+    suggestions: {
+      event: ["万圣节", "万圣节前一天"],
+      person: ["朋友们", "哥哥姐姐", "同学们"],
+      place: ["我家", "朋友家", "教室里"],
+      first: ["戴上面具", "打扮成小猫", "做了南瓜灯"],
+      next: ["在小区里挨家挨户要糖", "坐在一起分糖果", "玩了猜装扮的游戏"],
+      memory: ["弟弟戴着南瓜帽跳了出来，我们都笑了", "朋友学小猫叫，把我逗笑了", "南瓜灯亮了，露出一个大大的笑脸"],
+      feeling: ["开心", "兴奋", "幸福", "舍不得", "惊喜"],
+      reason: ["我第一次做了南瓜灯", "大家的装扮很好玩", "我和朋友一起分享了糖果", "我还想和朋友一起玩"],
+    },
+    pinyin: [
+      'Jīntiān shì Wànshèngjié, wǒ hé péngyoumen yìqǐ zài péngyou jiā kāi pàiduì qìngzhù.',
+      'Wǒmen xiān yìqǐ dǎbàn chéng xiǎomāo.',
+      'Ránhòu, wǒmen zuò zài yìqǐ fēn tángguǒ.',
+      'Zuì yǒuqù de shì, dìdi dài zhe nánguā mào tiào le chūlái, wǒmen dōu xiào le.',
+      'Pàiduì jiéshù shí, wǒ juéde hěn shěbude, yīnwèi wǒ hái xiǎng hé péngyou yìqǐ wán.'
+    ],
+    sample: {event: '万圣节', person: '朋友们', place: '朋友家', first: '打扮成小猫', next: '坐在一起分糖果', memory: '弟弟戴着南瓜帽跳了出来，我们都笑了', feeling: '舍不得', reason: '我还想和朋友一起玩'}
+  },
+  thanksgiving: {
+    diaryDate: {'diary-month': '11', 'diary-day': '26', 'diary-weekday': '四', 'diary-weather': '晴'},
+    titles: ['我的感恩节派对', '奶奶家的感恩节', '一起分享南瓜派'],
+    words: '团聚（tuánjù） · 分享（fēnxiǎng） · 感谢（gǎnxiè）',
+    hints: {1: '比如摆碗筷或准备红薯和玉米。', 2: '比如分享美食或轮流说谢谢。'},
+    suggestions: {
+      event: ["感恩节", "感恩节前一天"],
+      person: ["家人", "爸爸妈妈和爷爷奶奶", "亲戚们", "中文班的同学们"],
+      place: ["奶奶家", "姑姑家", "我家", "中文学校"],
+      first: ["摆好碗筷", "把红薯和玉米端上桌", "把各家带来的菜摆在桌上"],
+      next: ["分享火鸡和南瓜派", "轮流说说想感谢谁", "听爷爷讲故事", "给家人做感谢卡"],
+      memory: ["爷爷学小火鸡叫，把我们都逗笑了", "妹妹说红薯比糖还甜，大家都笑了", "爷爷讲了一个他小时候闹的笑话"],
+      feeling: ["开心", "兴奋", "幸福", "舍不得", "满足"],
+      reason: ["我们全家团聚了", "我和大家分享了自己做的菜", "奶奶教我烤红薯", "我还想听爷爷讲故事"],
+    },
+    pinyin: [
+      'Jīntiān shì Gǎn’ēnjié, wǒ hé jiārén yìqǐ zài nǎinai jiā kāi pàiduì qìngzhù.',
+      'Wǒmen xiān yìqǐ bǎ hóngshǔ hé yùmǐ duān shàng zhuō.',
+      'Ránhòu, wǒmen yìqǐ fēnxiǎng dàjiā dài lái de cài.',
+      'Zuì yǒuqù de shì, yéye jiǎng le yí ge tā xiǎoshíhou guòjié de gùshi, bǎ wǒmen dōu dòu xiào le.',
+      'Pàiduì jiéshù shí, wǒ juéde hěn xìngfú, yīnwèi wǒmen quánjiā tuánjù le.'
+    ],
+    sample: {event: '感恩节', person: '家人', place: '奶奶家', first: '把红薯和玉米端上桌', next: '一起分享大家带来的菜', memory: '爷爷讲了一个他小时候过节的故事，把我们都逗笑了', feeling: '幸福', reason: '我们全家团聚了'}
+  }
+};
+
+const worksheet = document.querySelector('#worksheet');
+const promptList = document.querySelector('#prompts');
+const titleInput = document.querySelector('#title');
+const preview = document.querySelector('#diary');
+const model = document.querySelector('#model');
+const progress = document.querySelector('#progress');
+const englishToggle = document.querySelector('#toggle-english');
+const pinyinToggle = document.querySelector('#toggle-pinyin');
+const topicSelect = document.querySelector('#topic');
+const titleIdeas = document.querySelector('#title-ideas');
+const words = document.querySelector('#words');
+const studentName = document.querySelector('#student-name');
+const submitButton = document.querySelector('#submit-diary');
+const submissionStatus = document.querySelector('#submission-status');
+const responseUrl = 'https://docs.google.com/forms/d/e/1FAIpQLSdKdKkzkYz07gFDjI855jIRbE4T6c1lREZFo2j00AgEKqJnSQ/formResponse';
+const responseFields = [
+  'entry.999333436', 'entry.416509069', 'entry.1149432143', 'entry.515884599',
+  'entry.1054985317', 'entry.933437454', 'entry.1840464794',
+  'entry.723600016', 'entry.380294015'
+];
+const sentResponses = new Set();
+let isSubmitting = false;
+const drafts = new Map();
+let currentTopic = topicSelect.value;
+const diaryDateIds = ['diary-month', 'diary-day', 'diary-weekday', 'diary-weather'];
+const fieldIds = [...diaryDateIds, ...prompts.flatMap(prompt => Object.keys(prompt.fields))];
+
+function add(parent, tag, text, className) {
+  const child = document.createElement(tag);
+  child.textContent = text;
+  if (className) child.className = className;
+  parent.append(child);
+  return child;
+}
+
+function addLanguageLines(parent, pinyin, english) {
+  const pinyinLine = add(parent, 'span', pinyin, 'language-help');
+  pinyinLine.lang = 'zh-Latn';
+  pinyinLine.setAttribute('data-lang', 'pinyin');
+  parent.prepend(pinyinLine);
+  const englishLine = add(parent, 'span', english, 'language-help');
+  englishLine.lang = 'en';
+  englishLine.setAttribute('data-lang', 'english');
+}
+
+function addHelp(parent, key) {
+  const phrase = languageHelp[key];
+  if (phrase) addLanguageLines(parent, ...phrase);
+  return parent;
+}
+
+function setHelpText(parent, key) {
+  parent.textContent = key;
+  return addHelp(parent, key);
+}
+
+function syncLanguage() {
+  document.body.classList.toggle('show-english', englishToggle.checked);
+  document.body.classList.toggle('show-pinyin', pinyinToggle.checked);
+  const label = key => {
+    const [pinyin, english] = languageHelp[key] || [];
+    return [key, pinyinToggle.checked && pinyin, englishToggle.checked && english].filter(Boolean).join(' · ');
+  };
+  for (const option of document.querySelectorAll('[data-choice-label]')) {
+    if (option.dataset.choiceLabel === '') option.dataset.choiceLabel = option.textContent;
+    option.textContent = label(option.dataset.choiceLabel);
+  }
+  for (const input of document.querySelectorAll('[data-language-placeholder]')) {
+    if (input.dataset.languagePlaceholder === '') input.dataset.languagePlaceholder = input.placeholder;
+    input.placeholder = label(input.dataset.languagePlaceholder);
+  }
+}
+
+const languageFrames = [
+  ['Jīntiān shì {event}, wǒ hé {person} yìqǐ zài {place} kāi pàiduì qìngzhù.', 'Today was {event}. I celebrated with {person} at {place}.'],
+  ['Wǒmen xiān yìqǐ {first}.', 'First, we {first} together.'],
+  ['Ránhòu, wǒmen {next}.', 'Then, we {next}.'],
+  ['Zuì yǒuqù de shì, {memory}.', 'The most fun part was when {memory}.'],
+  ['Pàiduì jiéshù shí, wǒ juéde hěn {feeling}, yīnwèi {reason}.', 'When the party ended, I felt {feeling} because {reason}.']
+];
+
+function sentenceHelp(index, values) {
+  return languageFrames[index].map((frame, language) => frame.replace(/\{([a-z]+)\}/g,
+    (_, key) => languageHelp[values[key]]?.[language] || values[key] || '＿＿'));
+}
+
+function supportDiaryDate(node, values) {
+  const [month, day, weekday, weather] = diaryDateIds.map(id => values[id] || '＿＿');
+  const week = weekday.startsWith('星期') ? weekday : '星期' + weekday;
+  const [weekPinyin, weekEnglish] = languageHelp[week] || ['xīngqī ' + weekday, weekday];
+  const [weatherPinyin, weatherEnglish] = languageHelp[weather] || [weather, weather];
+  addLanguageLines(node, month + ' yuè ' + day + ' rì · ' + weekPinyin + ' · tiānqì: ' + weatherPinyin,
+    month + '/' + day + ' · ' + weekEnglish + ' · Weather: ' + weatherEnglish);
+}
+
+function renderSentence(parent, prompt, values, interactive = false) {
+  for (const part of prompt.frame.split(/(\{[a-z]+\}|\[[^\]]+\])/)) {
+    if (part.startsWith('[')) {
+      add(parent, 'strong', part.slice(1, -1));
+      continue;
+    }
+    if (!part.startsWith('{')) {
+      parent.append(document.createTextNode(part));
+      continue;
+    }
+    const key = part.slice(1, -1);
+    if (interactive) {
+      const input = add(parent, 'input', '');
+      input.type = 'text';
+      input.id = key;
+      input.placeholder = prompt.fields[key];
+      input.dataset.languagePlaceholder = prompt.fields[key];
+      input.setAttribute('aria-label', prompt.fields[key]);
+    } else if (values[key]) {
+      parent.append(document.createTextNode(values[key]));
+    } else {
+      add(parent, 'span', '____', 'blank');
+    }
+  }
+}
+
+function diaryDateLine(values) {
+  const [month, day, weekday, weather] = diaryDateIds.map(id => values[id] || '＿＿');
+  const week = weekday.startsWith('星期') ? weekday : '星期' + weekday;
+  return month + '月' + day + '日　' + week + '　天气：' + weather;
+}
+
+function readAnswers() {
+  return Object.fromEntries(fieldIds.map(id => [id, document.getElementById(id).value]));
+}
+
+function addSuggestionBox(section, prompt, topic) {
+  const box = add(section, 'fieldset', '', 'suggestions');
+  addHelp(add(box, 'legend', '词语建议'), '词语建议');
+  const fields = add(box, 'div', '', 'suggestion-fields');
+  for (const [id, label] of Object.entries(prompt.fields)) {
+    const group = add(fields, 'div', '');
+    addHelp(add(group, 'label', label), label).htmlFor = 'suggest-' + id;
+    const select = add(group, 'select', '');
+    select.id = 'suggest-' + id;
+    const placeholder = add(select, 'option', '选一个词或短语');
+    placeholder.value = '';
+    placeholder.dataset.choiceLabel = '选一个词或短语';
+    const customAnswer = add(select, 'option', '自己写答案');
+    customAnswer.value = '__custom__';
+    customAnswer.dataset.choiceLabel = '自己写答案';
+    for (const suggestion of topic.suggestions[id]) {
+      const option = add(select, 'option', suggestion);
+      option.value = suggestion;
+      option.dataset.choiceLabel = suggestion;
+    }
+    select.addEventListener('change', () => {
+      const choice = select.value;
+      if (!choice) return;
+      const input = document.getElementById(id);
+      select.value = '';
+      if (choice === customAnswer.value) {
+        input.focus();
+        input.select();
+        return;
+      }
+      input.value = choice;
+      updatePreview();
+    });
+  }
+}
+
+function showTopic() {
+  const topic = topics[currentTopic];
+  const draft = drafts.get(currentTopic);
+  titleInput.value = draft?.title ?? '';
+  titleIdeas.replaceChildren();
+  for (const title of topic.titles) addHelp(add(titleIdeas, 'p', title), title);
+  words.replaceChildren();
+  addHelp(add(words, 'strong', '关键词'), '关键词');
+  const list = add(words, 'span', '', 'word-list');
+  for (const item of topic.words.split(' · ')) {
+    const word = item.split('（')[0];
+    addHelp(add(list, 'span', word, 'word-item'), word);
+  }
+  promptList.replaceChildren();
+  model.replaceChildren();
+  addHelp(add(model, 'h3', topic.titles[0]), topic.titles[0]);
+  supportDiaryDate(add(model, 'p', diaryDateLine(topic.diaryDate), 'diary-date'), topic.diaryDate);
+  prompts.forEach((prompt, index) => {
+    const section = add(promptList, 'section', '');
+    const heading = addHelp(add(section, 'h2', prompt.title), prompt.title);
+    const headingId = Object.keys(prompt.fields)[0] + '-heading';
+    heading.id = headingId;
+    section.setAttribute('aria-labelledby', headingId);
+    addHelp(add(section, 'p', prompt.guide, 'guide'), prompt.guide);
+    const hint = topic.hints[index];
+    if (hint) addHelp(add(section, 'p', hint, 'guide'), hint);
+    renderSentence(add(section, 'div', '', 'sentence'), prompt, null, true);
+    addLanguageLines(add(section, 'div', ''), ...sentenceHelp(index, {}));
+    addSuggestionBox(section, prompt, topic);
+    const details = add(section, 'details', '');
+    const exampleLabel = index === 0 ? '第一句示范' : '看例句';
+    addHelp(add(details, 'summary', exampleLabel), exampleLabel);
+    const examples = index === 0 ? Object.values(topics) : [topic];
+    for (const item of examples) {
+      const example = add(details, 'div', '', 'example');
+      if (index === 0) addHelp(add(example, 'h3', item.titles[0]), item.titles[0]);
+      const sentence = add(example, 'p', '');
+      renderSentence(sentence, prompt, item.sample);
+      addLanguageLines(sentence, item.pinyin[index], sentenceHelp(index, item.sample)[1]);
+    }
+    const modelSentence = add(model, 'p', '');
+    renderSentence(modelSentence, prompt, topic.sample);
+    addLanguageLines(modelSentence, topic.pinyin[index], sentenceHelp(index, topic.sample)[1]);
+  });
+  for (const id of fieldIds) document.getElementById(id).value = draft?.answers[id] ?? '';
+  syncLanguage();
+  updatePreview();
+}
+
+function trimmedAnswers() {
+  return Object.fromEntries(Object.entries(readAnswers()).map(([id, value]) => [id, value.trim()]));
+}
+
+function updatePreview() {
+  const values = trimmedAnswers();
+  const title = titleInput.value.trim();
+  const completed = prompts.filter(prompt => Object.keys(prompt.fields).every(key => values[key])).length;
+  const status = '已写完 ' + completed + ' / 5 句';
+  if (progress.dataset.count !== String(completed)) {
+    progress.dataset.count = String(completed);
+    progress.textContent = status;
+    addLanguageLines(progress, 'Yǐ xiě wán ' + completed + ' / 5 jù', completed + ' of 5 sentences complete');
+  }
+  preview.replaceChildren();
+  addHelp(add(preview, 'h3', title || '还没写题目'), title || '还没写题目');
+  supportDiaryDate(add(preview, 'p', diaryDateLine(values), 'diary-date'), values);
+  const essay = add(preview, 'p', '', 'diary-body');
+  for (const prompt of prompts) renderSentence(essay, prompt, values);
+  const previewHelp = add(preview, 'div', '', 'language-lines');
+  const lines = prompts.map((_, index) => sentenceHelp(index, values));
+  addLanguageLines(previewHelp, lines.map(line => line[0]).join(' '), lines.map(line => line[1]).join(' '));
+  if (!isSubmitting) submissionStatus.textContent = '';
+}
+
+async function submitDiary() {
+  if (isSubmitting) return;
+
+  const values = trimmedAnswers();
+  const name = studentName.value.trim();
+  const title = titleInput.value.trim();
+  if (!name || !title || fieldIds.some(id => !values[id])) {
+    setHelpText(submissionStatus, '请先写好姓名、题目、日期、星期、天气和五句话。');
+    const firstBlank = !name ? studentName : !title ? titleInput
+      : document.getElementById(fieldIds.find(id => !values[id]));
+    firstBlank.focus();
+    return;
+  }
+
+  const sentences = prompts.map(prompt => {
+    const paragraph = document.createElement('p');
+    renderSentence(paragraph, prompt, values);
+    return paragraph.textContent;
+  });
+  const topic = topics[currentTopic].titles[0];
+  const answers = [name, topic, title, diaryDateLine(values), ...sentences];
+  const body = new URLSearchParams(responseFields.map((field, index) => [field, answers[index]]));
+  const responseKey = body.toString();
+  if (sentResponses.has(responseKey)) {
+    setHelpText(submissionStatus, '这篇日记已经送出过，请勿重复提交。');
+    return;
+  }
+
+  isSubmitting = true;
+  submitButton.disabled = true;
+  setHelpText(submissionStatus, '正在发送日记……');
+  try {
+    const response = await fetch(responseUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      body
+    });
+    if (response.type !== 'opaque' && !response.ok) throw new Error('Form request failed');
+    sentResponses.add(responseKey);
+    setHelpText(submissionStatus, '提交请求已送出。老师可以在 Google 表单的回应中核对。');
+  } catch {
+    setHelpText(submissionStatus, '未能完成发送。请检查网络后再试。');
+  } finally {
+    isSubmitting = false;
+    submitButton.disabled = false;
+  }
+}
+
+for (const element of document.querySelectorAll('[data-language-help]')) addHelp(element, element.textContent);
+englishToggle.addEventListener('change', syncLanguage);
+pinyinToggle.addEventListener('change', syncLanguage);
+submitButton.addEventListener('click', submitDiary);
+worksheet.addEventListener('input', updatePreview);
+worksheet.addEventListener('submit', event => event.preventDefault());
+topicSelect.addEventListener('change', () => {
+  drafts.set(currentTopic, {title: titleInput.value, answers: readAnswers()});
+  currentTopic = topicSelect.value;
+  showTopic();
+});
+showTopic();
+</script>
+</body>
+</html>
