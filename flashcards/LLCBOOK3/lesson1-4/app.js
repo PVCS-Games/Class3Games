@@ -249,6 +249,258 @@ function chapterAudio() {
   return panel;
 }
 
+const readingQuestions = [
+  [
+    [
+      "老师问大家什么时候做了什么？",
+      "放假的时候",
+      "上课的时候",
+      "吃饭的时候"
+    ],
+    [
+      "友朋上午在哪里练习写字？",
+      "在家",
+      "在学校",
+      "在游泳池"
+    ],
+    [
+      "友朋下午做了什么？",
+      "游泳",
+      "下棋",
+      "玩游戏"
+    ],
+    [
+      "张莉天天练习什么？",
+      "写书法",
+      "游泳",
+      "唱歌"
+    ],
+    [
+      "谁跟张莉下棋？",
+      "爸爸",
+      "老师",
+      "友朋"
+    ],
+    [
+      "大文想在课上做什么？",
+      "玩游戏",
+      "画画",
+      "下棋"
+    ],
+    [
+      "老师请大家先打开什么？",
+      "课本",
+      "书包",
+      "窗户"
+    ],
+    [
+      "打开课本以后，大家要做什么？",
+      "跟老师一起念",
+      "自己写字",
+      "跟同学下棋"
+    ]
+  ],
+  [
+    [
+      "张莉回家后跟谁说话？",
+      "妈妈",
+      "爸爸",
+      "老师"
+    ],
+    [
+      "张莉在哪一节课跑步？",
+      "体育课",
+      "中文课",
+      "音乐课"
+    ],
+    [
+      "张莉为什么开心？",
+      "她跑得最快",
+      "她跳得最高",
+      "她写得最好"
+    ],
+    [
+      "回家时，张莉觉得怎么样？",
+      "又累又饿",
+      "很冷也很累",
+      "很热也很渴"
+    ],
+    [
+      "做功课以前，张莉想吃什么？",
+      "饼干",
+      "蛋糕",
+      "春卷"
+    ],
+    [
+      "老师叫大家做什么功课？",
+      "读一本书",
+      "写一篇日记",
+      "画一张图"
+    ],
+    [
+      "吃了饼干，谁要跟张莉一起看书？",
+      "妈妈",
+      "老师",
+      "同学"
+    ],
+    [
+      "对话最后，张莉说要先做什么？",
+      "洗手",
+      "换衣服",
+      "打开课本"
+    ]
+  ],
+  [
+    [
+      "一开始，文文想买哪三样东西？",
+      "铅笔、蜡笔和笔记本",
+      "铅笔、书包和课本",
+      "蜡笔、尺和橡皮"
+    ],
+    [
+      "爸爸让谁选东西？",
+      "文文自己",
+      "店员",
+      "妈妈"
+    ],
+    [
+      "爸爸为什么不想买蓝色的背包？",
+      "太贵了",
+      "太小了",
+      "太重了"
+    ],
+    [
+      "蓝色背包卖多少钱？",
+      "79块",
+      "58块",
+      "99块"
+    ],
+    [
+      "文文觉得哪个背包又便宜又好看？",
+      "黄色的",
+      "蓝色的",
+      "红色的"
+    ],
+    [
+      "文文买了几盒蜡笔？",
+      "两盒",
+      "三盒",
+      "十盒"
+    ],
+    [
+      "文文买的十枝铅笔一共多少钱？",
+      "9块",
+      "12块",
+      "20块"
+    ],
+    [
+      "带100块钱买完这些东西，还剩多少钱？",
+      "1块",
+      "9块",
+      "10块"
+    ]
+  ],
+  [
+    [
+      "张莉的生日是什么时候？",
+      "下个星期天",
+      "这个星期六",
+      "下个星期五"
+    ],
+    [
+      "张莉想请谁来过生日？",
+      "朋友",
+      "老师",
+      "表哥"
+    ],
+    [
+      "张莉想在哪里开生日会？",
+      "在家里",
+      "在学校",
+      "在公园"
+    ],
+    [
+      "张莉一开始想吃哪两样东西？",
+      "炸鸡和洋芋片",
+      "春卷和沙拉",
+      "饼干和蛋糕"
+    ],
+    [
+      "妈妈问大家要喝什么，张莉先说了什么？",
+      "汽水或是可乐",
+      "牛奶或是果汁",
+      "茶或是水"
+    ],
+    [
+      "张莉请妈妈帮忙做什么？",
+      "春卷和珍珠奶茶",
+      "炸鸡和草莓蛋糕",
+      "沙拉和洋芋片"
+    ],
+    [
+      "妈妈说还可以准备什么？",
+      "沙拉",
+      "面条",
+      "饺子"
+    ],
+    [
+      "最后，张莉提醒妈妈买什么？",
+      "草莓蛋糕",
+      "巧克力蛋糕",
+      "草莓冰淇淋"
+    ]
+  ]
+];
+
+function readingQuiz() {
+  const panel = node('details', undefined, 'chapter-audio');
+  panel.append(node('summary', '课文小测 · Reading quiz（8题）'));
+  const form = node('form');
+  const questions = readingQuestions[state.chapter];
+  const feedback = [];
+  questions.forEach(([prompt, ...choices], i) => {
+    const group = node('fieldset');
+    group.append(node('legend', (i + 1) + '. ' + prompt));
+    for (const choice of shuffled(choices)) {
+      const label = node('label');
+      label.style.display = 'block';
+      const radio = node('input');
+      radio.type = 'radio';
+      radio.name = 'reading-' + i;
+      radio.value = choice;
+      radio.required = true;
+      label.append(radio, ' ' + choice);
+      group.append(label);
+    }
+    const result = node('p');
+    feedback.push(result);
+    group.append(result);
+    form.append(group);
+  });
+  const submit = node('button', '检查答案 · Check answers', 'primary');
+  submit.type = 'submit';
+  const score = node('p');
+  score.setAttribute('role', 'status');
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const answers = new FormData(form);
+    let correct = 0;
+    questions.forEach(([, answer], i) => {
+      const match = answers.get('reading-' + i) === answer;
+      if (match) correct++;
+      feedback[i].textContent = match ? '答对了！' : '正确答案：' + answer;
+    });
+    score.textContent = '得分：' + correct + ' / ' + questions.length;
+  });
+  form.addEventListener('change', () => {
+    feedback.forEach(result => { result.textContent = ''; });
+    score.textContent = '';
+  });
+  form.append(submit, score);
+  panel.append(form);
+  return panel;
+}
+
 function dialogueView() {
   const activity = $('activity');
   activity.append(node('h2', chapters[state.chapter].title), chapterAudio());
@@ -266,7 +518,7 @@ function dialogueView() {
   });
   const source = node('details', undefined, 'lesson-source');
   source.append(node('summary', '课本截图 · Textbook image'), lessonImage());
-  activity.append(list, notice, source);
+  activity.append(list, notice, source, readingQuiz());
 }
 
 function render() {
