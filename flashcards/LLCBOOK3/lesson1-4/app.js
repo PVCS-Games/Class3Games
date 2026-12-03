@@ -1,9 +1,10 @@
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(window.location.search);
+const requestedView = params.get('view');
 const requestedChapter = Number(params.get('chapter'));
 const initialChapter = Number.isInteger(requestedChapter) && requestedChapter >= 1 && requestedChapter <= chapters.length
   ? requestedChapter - 1 : 0;
-const state = { chapter: initialChapter, card: 0, mode: params.get('view') === 'dialogue' ? 'dialogue' : 'cards', traditional: false, cardBack: false, quiz: null };
+const state = { chapter: initialChapter, card: 0, mode: ['dialogue', 'reading-quiz'].includes(requestedView) ? requestedView : 'cards', traditional: false, cardBack: false, quiz: null };
 const textbookRecordingIds = [
   '1l3JHhfc3MeAbODyQB1iRVmmAAPgcZ96r',
   '17HjCH9VyDljHkwMYGqtNcDO1ZaK3tvE4',
@@ -453,8 +454,8 @@ const readingQuestions = [
 ];
 
 function readingQuiz() {
-  const panel = node('details', undefined, 'chapter-audio');
-  panel.append(node('summary', '课文小测 · Reading quiz（8题）'));
+  const panel = node('section', undefined, 'chapter-audio');
+  panel.append(node('h2', `第${state.chapter + 1}课《${chapters[state.chapter].title}》课文小测`));
   const form = node('form');
   const questions = readingQuestions[state.chapter];
   const feedback = [];
@@ -518,29 +519,30 @@ function dialogueView() {
   });
   const source = node('details', undefined, 'lesson-source');
   source.append(node('summary', '课本截图 · Textbook image'), lessonImage());
-  activity.append(list, notice, source, readingQuiz());
+  activity.append(list, notice, source);
 }
 
 function render() {
   const url = new URL(window.location.href);
-  if (state.mode === 'dialogue') {
-    url.searchParams.set('view', 'dialogue');
+  if (['dialogue', 'reading-quiz'].includes(state.mode)) {
+    url.searchParams.set('view', state.mode);
     url.searchParams.set('chapter', state.chapter + 1);
-  } else if (url.searchParams.get('view') === 'dialogue') {
+  } else if (['dialogue', 'reading-quiz'].includes(url.searchParams.get('view'))) {
     url.searchParams.delete('view');
     url.searchParams.set('chapter', state.chapter + 1);
   }
   if (url.href !== window.location.href) history.replaceState(null, '', url);
   [...$('chapters').children].forEach((el, i) => el.setAttribute('aria-pressed', i === state.chapter));
-  for (const key of ['cards', 'quiz', 'dialogue']) {
+  for (const key of ['cards', 'quiz', 'dialogue', 'reading-quiz']) {
     $(key).setAttribute('aria-pressed', key === state.mode);
   }
-  $('script').hidden = state.mode === 'dialogue';
+  $('script').hidden = ['dialogue', 'reading-quiz'].includes(state.mode);
   $('script').textContent = state.traditional ? '繁體' : '简体';
   $('script').setAttribute('aria-label', state.traditional ? '繁體，切换简体' : '简体，切换繁體');
   $('activity').replaceChildren();
   if (state.mode === 'cards') flashcard();
   else if (state.mode === 'quiz') quizView();
+  else if (state.mode === 'reading-quiz') $('activity').append(readingQuiz());
   else dialogueView();
 }
 
@@ -577,5 +579,14 @@ $('dialogue').onclick = () => {
   state.mode = 'dialogue';
   render();
 };
+$('quiz').textContent = '词汇小测 Vocabulary Quiz';
+const readingTab = button('课文小测 Reading Quiz', () => {
+  if (state.mode === 'reading-quiz') return;
+  if (state.mode === 'dialogue') window.speechSynthesis?.cancel();
+  state.mode = 'reading-quiz';
+  render();
+});
+readingTab.id = 'reading-quiz';
+$('dialogue').after(readingTab);
 $('script').onclick = () => { state.traditional = !state.traditional; render(); };
 render();
